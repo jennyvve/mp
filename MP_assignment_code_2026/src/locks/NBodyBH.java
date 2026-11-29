@@ -9,7 +9,6 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -80,50 +79,23 @@ public class NBodyBH {
                 bodies[i] = new Body(id, px, py, vx, vy, mass, color);
             }
 
-            // build the Barnes-Hut tree
-            final int b_p_thread = (N / numThreads) + 1;
-            List<Body[]> body_partitions = new ArrayList<>();
-            for (int i = 0; i < bodies.length; i += b_p_thread) {
-                int n = Math.min(b_p_thread, bodies.length - i);
-                body_partitions.add(Arrays.copyOfRange(bodies, i, i + n));
-            }
-
-            ReverseSenseBarrier start_barrier =
-                new ReverseSenseBarrier(body_partitions.size() + 1);
-            ReverseSenseBarrier stop_barrier =
-                new ReverseSenseBarrier(body_partitions.size() + 1);
+            BarnesThreadShared shared =
+                new BarnesThreadShared(radius, bodies, numThreads, dt);
+            ReverseSenseBarrier barrier =
+                new ReverseSenseBarrier(numThreads + 1);
             List<BarnesThread> threads = new ArrayList<>();
-            for (Body[] partition : body_partitions) {
-                BarnesThread thread =
-                    new BarnesThread(partition, start_barrier, stop_barrier);
+            for (int i = 0; i < numThreads; i++) {
+                BarnesThread thread = new BarnesThread(shared, barrier);
                 threads.add(thread);
                 thread.start();
             }
 
             // simulate the universe
             for (int iter = 0; iter < numIterations; iter++) {
-                Quad quad = new Quad(0, 0, radius * 2);
-                BHTree tree = new BHTree(quad);
-
-                for (BarnesThread thread : threads) {
-                    thread.set_tree(tree);
-                }
-
                 try {
-                    start_barrier.await();
-                    stop_barrier.await();
+                    barrier.await();
+                    barrier.await();
                 } catch (InterruptedException e) {
-                }
-
-                // update the forces, velocities, and accelerations
-                for (int i = 0; i < N; i++) {
-                    bodies[i].resetForce();
-                    tree.updateForce(bodies[i]);
-                }
-
-                // update the body positions
-                for (int i = 0; i < N; i++) {
-                    bodies[i].update(dt);
                 }
 
                 if (visualization) {

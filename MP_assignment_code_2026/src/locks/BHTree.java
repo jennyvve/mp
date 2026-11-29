@@ -43,37 +43,33 @@ public class BHTree {
         this.insertLocked(b);
     }
 
-    public void insertLockCoupled(Body b) {
-        BHTree tree = getContainingTree(b);
-        tree.lock();
-        this.unlock();
-        tree.insertLocked(b);
+    private void quick_insert(Body b) {
+        body = b;
     }
 
     private void insertLocked(Body b) {
-        Body prev_body = null;
+        BHTree tree;
+        try {
+            if (body == null) {
+                body = b;
+                return;
+            }
 
-        if (body == null) {
-            body = b;
+            if (isExternal()) {
+                NW = new BHTree(quad.NW());
+                NE = new BHTree(quad.NE());
+                SE = new BHTree(quad.SE());
+                SW = new BHTree(quad.SW());
+                tree = getContainingTree(this.body);
+                tree.quick_insert(this.body);
+            }
+            body = body.plus(b);
+            tree = getContainingTree(b);
+            tree.lock();
+        } finally {
             this.unlock();
-            return;
         }
-
-        if (isExternal()) {
-            NW = new BHTree(quad.NW());
-            NE = new BHTree(quad.NE());
-            SE = new BHTree(quad.SE());
-            SW = new BHTree(quad.SW());
-            prev_body = this.body;
-        }
-        body = body.plus(b);
-
-        if (prev_body != null) {
-            insertLockCoupled(prev_body);
-            this.lock();
-        }
-
-        insertLockCoupled(b);
+        tree.insertLocked(b);
     }
 
     public void lock() {
@@ -90,12 +86,17 @@ public class BHTree {
     private BHTree getContainingTree(Body b) {
         if (b.in(quad.NW())) {
             return NW;
-        } else if (b.in(quad.NE())) {
+        }
+        if (b.in(quad.NE())) {
             return NE;
-        } else if (b.in(quad.SE())) {
+        }
+        if (b.in(quad.SE())) {
             return SE;
         }
-        return SW;
+        if (b.in(quad.SW())) {
+            return SW;
+        }
+        return null;
     }
 
     /**
@@ -105,13 +106,10 @@ public class BHTree {
         return (NW == null && NE == null && SW == null && SE == null);
     }
 
-    /**
-     * Approximates the net force acting on Body b from all bodies
-     * in the invoking Barnes-Hut tree, and updates b's force accordingly.
-     */
     public void updateForce(Body b) {
-        if (body == null || b.equals(body))
+        if (body == null || b.equals(body)) {
             return;
+        }
 
         // if the current node is external, update net force acting on b
         if (isExternal())
