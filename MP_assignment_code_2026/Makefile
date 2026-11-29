@@ -9,3 +9,6 @@ $(SRC_DIR)%.class: $(SRC_DIR)%.java
 
 
 all: ${OBJ_FILES}
+
+clean:
+	rm -r ${OBJ_FILES}
