@@ -1,10 +1,10 @@
-// NOTE: Implement your parallelization of the current sequential Barnes-Hut-based N-Body simulation here using atomics.
-// We recommend starting in NBodyBH.java and then adjusting the other classes as needed.
+// NOTE: Implement your parallelization of the current sequential
+// Barnes-Hut-based N-Body simulation here using locks. We recommend starting in
+// NBodyBH.java and then adjusting the other classes as needed.
 
 package src.atomics;
 
 public class Quad {
-
     private double xmid;
     private double ymid;
     private double length;
@@ -41,10 +41,8 @@ public class Quad {
      */
     public boolean contains(double x, double y) {
         double halfLen = this.length / 2.0;
-        return (x <= this.xmid + halfLen &&
-                x >= this.xmid - halfLen &&
-                y <= this.ymid + halfLen &&
-                y >= this.ymid - halfLen);
+        return (x <= this.xmid + halfLen && x >= this.xmid - halfLen
+            && y <= this.ymid + halfLen && y >= this.ymid - halfLen);
     }
 
     /**
@@ -115,7 +113,8 @@ public class Quad {
         String ret = "\n";
         for (int row = 0; row < this.length; row++) {
             for (int col = 0; col < this.length; col++) {
-                if (row == 0 || col == 0 || row == this.length - 1 || col == this.length - 1)
+                if (row == 0 || col == 0 || row == this.length - 1
+                    || col == this.length - 1)
                     ret += "*";
                 else
                     ret += " ";

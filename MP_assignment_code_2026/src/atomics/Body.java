@@ -1,21 +1,21 @@
-// NOTE: Implement your parallelization of the current sequential Barnes-Hut-based N-Body simulation here using atomics.
-// We recommend starting in NBodyBH.java and then adjusting the other classes as needed.
+// NOTE: Implement your parallelization of the current sequential
+// Barnes-Hut-based N-Body simulation here using locks. We recommend starting in
+// NBodyBH.java and then adjusting the other classes as needed.
 
 package src.atomics;
 
 import java.awt.Color;
 
 public class Body {
-
     // gravitational constant
     private static final double G = 6.67e-11;
 
-    private int id;              // unique ID
-    private double rx, ry;       // position
-    private double vx, vy;       // velocity
-    private double fx, fy;       // force
-    private double mass;         // mass
-    private Color color;         // color
+    private int id; // unique ID
+    private double rx, ry; // position
+    private double vx, vy; // velocity
+    private double fx, fy; // force
+    private double mass; // mass
+    private Color color; // color
 
     /**
      * Constructor: creates and initializes a new Body.
@@ -28,13 +28,14 @@ public class Body {
      * @param mass  the mass of this new body
      * @param color the color of this new body (RGB)
      */
-    public Body(int id, double rx, double ry, double vx, double vy, double mass, Color color) {
+    public Body(int id, double rx, double ry, double vx, double vy, double mass,
+        Color color) {
         this.id = id;
-        this.rx    = rx;
-        this.ry    = ry;
-        this.vx    = vx;
-        this.vy    = vy;
-        this.mass  = mass;
+        this.rx = rx;
+        this.ry = ry;
+        this.vx = vx;
+        this.vy = vy;
+        this.mass = mass;
         this.color = color;
     }
 
@@ -87,7 +88,7 @@ public class Body {
     public double distanceTo(Body b) {
         double dx = rx - b.rx;
         double dy = ry - b.ry;
-        return Math.sqrt(dx*dx + dy*dy);
+        return Math.sqrt(dx * dx + dy * dy);
     }
 
     /**
@@ -106,11 +107,11 @@ public class Body {
      */
     public void addForce(Body b) {
         Body a = this;
-        double EPS = 3E4;      // softening parameter
+        double EPS = 3E4; // softening parameter
         double dx = b.rx - a.rx;
         double dy = b.ry - a.ry;
-        double dist = Math.sqrt(dx*dx + dy*dy);
-        double F = (G * a.mass * b.mass) / (dist*dist + EPS*EPS);
+        double dist = Math.sqrt(dx * dx + dy * dy);
+        double F = (G * a.mass * b.mass) / (dist * dist + EPS * EPS);
         a.fx += F * dx / dist;
         a.fy += F * dy / dist;
     }
@@ -130,7 +131,8 @@ public class Body {
      *         velocities, and mass
      */
     public String toString() {
-        return String.format("%D %10.3E %10.3E %10.3E %10.3E %10.3E", id, rx, ry, vx, vy, mass);
+        return String.format(
+            "%d %10.3E %10.3E %10.3E %10.3E %10.3E", id, rx, ry, vx, vy, mass);
     }
 
     /**

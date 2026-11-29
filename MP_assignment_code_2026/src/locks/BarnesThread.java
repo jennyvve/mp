@@ -27,14 +27,14 @@ final class SimpleBarrier {
 
 final class BarnesThreadShared {
     public final Quad quad;
-    public volatile BHTree root;
+    public BHTree root;
     public final Body[] bodies;
     public int n_threads;
     public double dt;
     ArrayList<ConcurrentLinkedDeque<BarnesTask>> task_queue;
     public int id_counter;
-    public final ReverseSenseBarrier barrier;
-    public SimpleBarrier stealbarrier;
+    public ReverseSenseBarrier main_barrier;
+    public SimpleBarrier steal_barrier;
 
     public BarnesThreadShared(
         double radius, Body[] bodies, int n_threads, double dt) {
@@ -46,7 +46,7 @@ final class BarnesThreadShared {
         for (int i = 0; i < n_threads; i++) {
             this.task_queue.add(new ConcurrentLinkedDeque<>());
         }
-        this.barrier = new ReverseSenseBarrier(n_threads);
+        this.main_barrier = new ReverseSenseBarrier(n_threads);
     }
 
     public void new_tree() {
@@ -100,21 +100,21 @@ public class BarnesThread extends Thread {
                 task.compute(queue);
                 task = queue.pollFirst();
             }
-            shared.stealbarrier.setActive(false);
+            shared.steal_barrier.setActive(false);
             while (task == null) {
-                Thread.yield();
+                Thread.onSpinWait();
                 int victim = ThreadLocalRandom.current().nextInt(
                     shared.task_queue.size());
                 ConcurrentLinkedDeque<BarnesTask> victim_queue =
                     shared.task_queue.get(victim);
                 if (!victim_queue.isEmpty()) {
-                    shared.stealbarrier.setActive(true);
+                    shared.steal_barrier.setActive(true);
                     task = victim_queue.pollLast();
                     if (task == null) {
-                        shared.stealbarrier.setActive(false);
+                        shared.steal_barrier.setActive(false);
                     }
                 }
-                if (shared.stealbarrier.isTerminated()) {
+                if (shared.steal_barrier.isTerminated()) {
                     return;
                 }
             }
@@ -125,12 +125,14 @@ public class BarnesThread extends Thread {
     public void run() {
         try {
             while (!this.isInterrupted()) {
+                this.barrier.await();
+
                 if (this.id == 0) {
                     shared.new_tree();
-                    shared.stealbarrier = new SimpleBarrier(shared.n_threads);
+                    shared.steal_barrier = new SimpleBarrier(shared.n_threads);
                 }
 
-                this.barrier.await();
+                shared.main_barrier.await();
 
                 for (int i = id; i < shared.bodies.length;
                     i += shared.n_threads) {
@@ -140,7 +142,7 @@ public class BarnesThread extends Thread {
                     }
                 }
 
-                shared.barrier.await();
+                shared.main_barrier.await();
 
                 if (id == 0) {
                     ConcurrentLinkedDeque<BarnesTask> queue =
@@ -150,8 +152,6 @@ public class BarnesThread extends Thread {
                 }
 
                 update_forces();
-
-                shared.barrier.await();
 
                 for (int i = id; i < shared.bodies.length;
                     i += shared.n_threads) {

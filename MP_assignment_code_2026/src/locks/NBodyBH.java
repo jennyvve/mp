@@ -93,8 +93,8 @@ public class NBodyBH {
             // simulate the universe
             for (int iter = 0; iter < numIterations; iter++) {
                 try {
-                    barrier.await();
-                    barrier.await();
+                    barrier.await(); // Start of process inside threads.
+                    barrier.await(); // End of process inside threads.
                 } catch (InterruptedException e) {
                 }
 
