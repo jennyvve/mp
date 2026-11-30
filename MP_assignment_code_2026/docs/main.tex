@@ -1,0 +1,68 @@
+\documentclass[british]{mscs-project}
+
+
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usepackage{calc}
+\usepackage{quiver}
+\usepackage{ebproof}
+\usepackage{placeins}
+\usepackage{listings,newtxtt}
+\usetikzlibrary{shapes,arrows}
+
+
+%% Cleveref should be the last package loaded, unless you know what you are doing.
+\usepackage{cleveref}
+
+
+%% Define theorems after cleverref has been loeded to get the right referencing
+\usepackage{thmstyle}
+\input{macros}
+
+
+\ExecuteBibliographyOptions{sorting=nyt, maxnames=99}
+\addbibresource{mscs-project.bib}
+
+
+% Please enter your information here
+\addAuthor{Jenny Vermeltfoort}{s3787494}
+\setProjectTopic{Multiprocessor Assigment}
+\setCourseYear{26-27}
+\setProjectPart{}
+\setProjectUrl{\url{https://github.com/jennyvve/ms}} % Your reference has to go inside the \url command!
+
+
+\begin{document}
+\makeMSCSTitle{}
+
+
+
+
+\tikzstyle{block} = [draw, rectangle,
+   minimum height=3em, minimum width=4em]
+\tikzstyle{sum} = [draw, circle, node distance=1cm]
+\tikzstyle{input} = [coordinate]
+\tikzstyle{output} = [coordinate]
+\tikzstyle{pinstyle} = [pin edge={to-,thin,black}]
+
+
+% Start the solution to each problem with \problem{short title}. You can add a label for referencing.
+\problem{Introduction}
+This report documents the implementation of a concurrent Barnes-Hut algorithm. The report includes some basic performance measures and will compare the results to sequential algorithm. The Barnes-Hut algorithm is a method to efficiently approximate the simulated movement of n-body particles.
+
+\problem{General implementation}
+The implementation consists of three steps: body insertion into the Barnes-Hut tree, calculation of the forces upon the bodies, and the final computation of the position of the bodies. Concurrently, for both insertion and position calculation, the amount of bodies are equally partitioned over the running threads. The force calculation has load balancing issue's, since the amount of work per body might differ significantly. Therefore the implementation uses a work-stealing approach. Recursivly task are created using a divide-and-conquer splitting of the bodies array. 
+
+
+
+
+
+\printbibliography{}
+
+\appendix
+
+
+\end{document}
+
+
+

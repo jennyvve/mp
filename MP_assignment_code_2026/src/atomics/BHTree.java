@@ -11,30 +11,20 @@ public class BHTree {
     private final double Theta = 0.5;
 
     final Quad quad;
-    private final AtomicReference<Node> root = new AtomicReference<>();
+    private final AtomicReference<Body> body;
+    private final AtomicReference<Subtree> subtree;
 
-    private final class Node {
-        final Body body; // body or aggregate body stored in this node
-        final Quad quad; // square region that the tree represents
-        final Node NW; // tree representing northwest quadrant
-        final Node NE; // tree representing northeast quadrant
-        final Node SW; // tree representing southwest quadrant
-        final Node SE; // tree representing southeast quadrant
+    private final class Subtree {
+        final BHTree NW;
+        final BHTree NE;
+        final BHTree SW;
+        final BHTree SE;
 
-        Node(Body body, Quad quad, Node NW, Node NE, Node SW, Node SE) {
-            this.body = body;
-            this.quad = quad;
-            this.NW = NW;
-            this.NE = NE;
-            this.SW = SW;
-            this.SE = SE;
-        }
-
-        /**
-         * Returns true iff this tree node is external.
-         */
-        boolean isExternal() {
-            return NW == null && NE == null && SW == null && SE == null;
+        Subtree(BHTree nw, BHTree ne, BHTree sw, BHTree se) {
+            this.NW = nw;
+            this.NE = ne;
+            this.SW = sw;
+            this.SE = se;
         }
     }
 
@@ -47,93 +37,109 @@ public class BHTree {
      */
     public BHTree(Quad q) {
         this.quad = q;
+        this.body = new AtomicReference<>();
+        this.subtree = new AtomicReference<>();
     }
 
     /**
      * Adds the Body b to the invoking Barnes-Hut tree.
      */
     public void insert(Body b) {
-        Node oldRoot;
-        Node newRoot;
+        while (true) {
+            if (this.body.get() == null) {
+                if (this.body.compareAndSet(null, b)) {
+                    return;
+                }
+                // some other thread already set the root.
+                continue;
+            }
 
-        do {
-            oldRoot = root.get();
-            newRoot = insert(oldRoot, quad, b);
-        } while (!root.compareAndSet(oldRoot, newRoot));
+            if (!isExternal()) {
+                // walk the tree, since we are at a internal node.
+                add_body(b);
+                insert_quadrant(this.subtree.get(), b);
+                return;
+            }
+
+            Subtree tree =
+                new Subtree(new BHTree(quad.NW()), new BHTree(quad.NE()),
+                    new BHTree(quad.SW()), new BHTree(quad.SE()));
+
+            // Make sure that we insert the body that matched the original node
+            // that had a empty subtree, or else some other thread might have
+            // been quicker and add to the body.
+            Body old_body = this.body.get();
+            if (this.subtree.compareAndSet(null, tree)) {
+                insert_quadrant(tree, old_body);
+                insert_quadrant(tree, b);
+                add_body(b);
+                return;
+            }
+        }
     }
 
-    private Node insert(Node node, Quad q, Body b) {
-        if (node == null) {
-            return new Node(b, q, null, null, null, null);
+    private void insert_quadrant(Subtree tree, Body b) {
+        if (b.in(quad.NW())) {
+            tree.NW.insert(b);
+        } else if (b.in(quad.NE())) {
+            tree.NE.insert(b);
+        } else if (b.in(quad.SE())) {
+            tree.SE.insert(b);
+        } else if (b.in(quad.SW())) {
+            tree.SW.insert(b);
         }
+    }
 
-        Node node_new = node;
-
-        if (node.isExternal()) {
-            node_new = create_containing_node(node, q, node.body, node.body);
-        }
-
-        return create_containing_node(node_new, q, node.body.plus(b), b);
+    private void add_body(Body b) {
+        Body body_old;
+        do {
+            body_old = this.body.get();
+            // make sure that body old hasn't been updated between add
+            // instruction between memory load and memory store
+        } while (!this.body.compareAndSet(body_old, body_old.plus(b)));
     }
 
     /**
-     * Inserts a body into the appropriate quadrant.
+     * Returns true iff this tree node is external.
      */
-    private Node create_containing_node(
-        Node node, Quad q, Body new_body, Body b) {
-        if (b.in(q.NW())) {
-            return new Node(new_body, q, insert(node.NW, q.NW(), b), node.NE,
-                node.SW, node.SE);
-        }
-        if (b.in(q.NE())) {
-            return new Node(new_body, q, node.NW, insert(node.NE, q.NE(), b),
-                node.SW, node.SE);
-        }
-        if (b.in(q.SE())) {
-            return new Node(new_body, q, node.NW, node.NE, node.SW,
-                insert(node.SE, q.SE(), b));
-        }
-        if (b.in(q.SW())) {
-            return new Node(new_body, q, node.NW, node.NE,
-                insert(node.SW, q.SW(), b), node.SE);
-        }
-        return null;
+    private boolean isExternal() {
+        // a node is external iff all four children are null
+        return (this.subtree.get() == null);
     }
 
     public void updateForce(Body b) {
-        updateForce(root.get(), b);
-    }
-
-    private void updateForce(Node node, Body b) {
-        if (node == null || node.body == null || b.equals(node.body)) {
+        Body current = this.body.get();
+        if (current == null || b.equals(current)) {
             return;
         }
 
         // if the current node is external, update net force acting on b
-        if (node.isExternal())
-            b.addForce(node.body);
+        if (isExternal())
+            b.addForce(current);
 
         // for internal nodes
         else {
             // width of region represented by internal node
-            double s = node.quad.length();
+            double s = quad.length();
 
             // distance between Body b and this node's center-of-mass
-            double d = node.body.distanceTo(b);
+            double d = current.distanceTo(b);
 
             // compare ratio (s / d) to threshold value Theta
             if ((s / d) < Theta)
-                b.addForce(node.body); // b is far away
+                b.addForce(current); // b is far away
 
             // recurse on each of current node's children
             else {
-                updateForce(node.NW, b);
-                updateForce(node.NE, b);
-                updateForce(node.SW, b);
-                updateForce(node.SE, b);
+                Subtree sub = this.subtree.get();
+                sub.NW.updateForce(b);
+                sub.NE.updateForce(b);
+                sub.SW.updateForce(b);
+                sub.SE.updateForce(b);
             }
         }
     }
+
     /**
      * Returns a string representation of the Barnes-Hut tree
      * in which spaces represent external nodes, and asterisks
@@ -142,10 +148,11 @@ public class BHTree {
      * @return a string representation of this quadtree
      */
     public String toString() {
-        Node r = root.get();
-        if (r.isExternal())
-            return " " + r.body + "\n";
-        else
-            return "*" + r.body + "\n" + r.NW + r.NE + r.SW + r.SE;
+        if (isExternal()) {
+            return " " + body.get() + "\n";
+        } else {
+            Subtree sub = this.subtree.get();
+            return "*" + body.get() + "\n" + sub.NW + sub.NE + sub.SW + sub.SE;
+        }
     }
 }
