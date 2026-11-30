@@ -7,11 +7,23 @@
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \providecommand\BKM@entry[2]{}
-\BKM@entry{id=1,dest={73656374696F6E2E31},srcline={50}}{5C3337365C3337375C303030495C3030306E5C303030745C303030725C3030306F5C303030645C303030755C303030635C303030745C303030695C3030306F5C3030306E}
-\BKM@entry{id=2,dest={73656374696F6E2E32},srcline={53}}{5C3337365C3337375C303030475C303030655C3030306E5C303030655C303030725C303030615C3030306C5C3030305C3034305C303030695C3030306D5C303030705C3030306C5C303030655C3030306D5C303030655C3030306E5C303030745C303030615C303030745C303030695C3030306F5C3030306E}
+\BKM@entry{id=1,dest={73656374696F6E2E31},srcline={52}}{5C3337365C3337375C303030495C3030306D5C303030705C3030306C5C303030655C3030306D5C303030655C3030306E5C303030745C303030615C303030745C303030695C3030306F5C3030306E}
+\BKM@entry{id=2,dest={73756273656374696F6E2E312E31},srcline={53}}{5C3337365C3337375C303030475C303030655C3030306E5C303030655C303030725C303030615C3030306C}
+\BKM@entry{id=3,dest={73756273656374696F6E2E312E32},srcline={58}}{5C3337365C3337375C3030304C5C3030306F5C303030635C3030306B}
+\BKM@entry{id=4,dest={73756273656374696F6E2E312E33},srcline={61}}{5C3337365C3337375C303030415C303030745C3030306F5C3030306D5C303030695C30303063}
 \babel@aux{british}{}
-\@writefile{toc}{\contentsline {paragraph}{\nonumberline Project Repository}{1}{paragraph*.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}General implementation}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Implementation}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}General}{1}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Lock}{1}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Atomic}{1}{subsection.1.3}\protected@file@percent }
+\BKM@entry{id=5,dest={73656374696F6E2E32},srcline={76}}{5C3337365C3337375C303030505C303030655C303030725C303030665C3030306F5C303030725C3030306D5C303030615C3030306E5C303030635C30303065}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Performance}{2}{section.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Runtime of the Barnes--Hut algorithm using atomics or locks. The dashed line shows the sequential runtime.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:benchmark}{{1}{3}{Runtime of the Barnes--Hut algorithm using atomics or locks. The dashed line shows the sequential runtime}{figure.1}{}}
+\newlabel{fig:benchmark@cref}{{[figure][1][]1}{[1][2][]3}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Speedup of the Barnes--Hut algorithm using atomics or locks. The dashed line shows ideal linear speedup ($\frac  {T_{serial}}{T_{parallel}}$).}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:speedup}{{2}{3}{Speedup of the Barnes--Hut algorithm using atomics or locks. The dashed line shows ideal linear speedup ($\frac {T_{serial}}{T_{parallel}}$)}{figure.2}{}}
+\newlabel{fig:speedup@cref}{{[figure][2][]2}{[1][2][]3}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces The error rates for each algorithm and the amount threads, notice that the values fall below $1\%$.}}{3}{table.1}\protected@file@percent }
 \abx@aux@read@bbl@mdfivesum{76D65A242EC496C9B4361AF646FF12CB}
-\gdef \@abspage@last{1}
+\gdef \@abspage@last{3}

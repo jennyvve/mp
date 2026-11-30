@@ -67,7 +67,7 @@ public class BHTree {
 
             // Make sure that we insert the body that matched the original node
             // that had a empty subtree, or else some other thread might have
-            // been quicker and add to the body.
+            // been quicker and have added to the body.
             Body old_body = this.body.get();
             if (this.subtree.compareAndSet(null, tree)) {
                 insert_quadrant(tree, old_body);

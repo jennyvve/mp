@@ -56,7 +56,7 @@ style=alphabetic
 }
 
 \newcommand{\setCourseYear}[1]{%
-  \date{Mathematical Structures in Computer Science #1}
+  \date{Multiprocessor Programming #1}
 }
 
 \newcommand{\setProjectUrl}[1]{%
@@ -65,8 +65,6 @@ style=alphabetic
 
 \newcommand{\makeMSCSTitle}{%
   \maketitle{}
-  \paragraph{Project Repository}
-  \projectUrl{}
 }
 
 \renewcommand*{\sectionformat}{%

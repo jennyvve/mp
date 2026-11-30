@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.9.21)  30 NOV 2026 11:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.9.21)  30 NOV 2026 16:10
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1161,22 +1161,41 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    Trying to load font information for U+stmry on input line 36.
  (/usr/share/texlive/texmf-dist/tex/latex/stmaryrd/Ustmry.fd)
-LaTeX Font Info:    Trying to load font information for T1+newtxtt on input line 36.
- (/usr/share/texlive/texmf-dist/tex/latex/newtxtt/t1newtxtt.fd
-File: t1newtxtt.fd 2020/02/15 Font definitions for T1/newtxtt.
-)
-LaTeX Font Info:    Font shape `T1/newtxtt/m/n' will be
-(Font)              scaled to size 10.95pt on input line 36.
-
-
-LaTeX Warning: Empty bibliography on input line 60.
-
-
 
 [1
 
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}{/usr/share/texlive/texmf-dist/fonts/enc/dvips/newtxtt/txttAec.enc}] (./main.aux)
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
+<images/benchmark.png, id=23, 1003.75pt x 702.625pt>
+File: images/benchmark.png Graphic file (type png)
+<use images/benchmark.png>
+Package pdftex.def Info: images/benchmark.png  used on input line 89.
+(pdftex.def)             Requested size: 215.10094pt x 150.56825pt.
+
+Underfull \hbox (badness 2326) in paragraph at lines 90--90
+[][][]\T1/cmr/m/n/10.95 Runtime of the Barnes--Hut al-
+ []
+
+<images/speedup.png, id=24, 1204.5pt x 803.0pt>
+File: images/speedup.png Graphic file (type png)
+<use images/speedup.png>
+Package pdftex.def Info: images/speedup.png  used on input line 96.
+(pdftex.def)             Requested size: 215.10094pt x 143.39426pt.
+
+Underfull \hbox (badness 2591) in paragraph at lines 97--97
+[][][]\T1/cmr/m/n/10.95 Speedup of the Barnes--Hut al-
+ []
+
+
+
+[2{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
+Overfull \hbox (10.55315pt too wide) in paragraph at lines 110--121
+ [][] 
+ []
+
+
+
+[3 <./images/benchmark.png> <./images/speedup.png>] (./main.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2020/03/25>
@@ -1186,18 +1205,18 @@ Package logreq Info: Writing requests to 'main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 41585 strings out of 473197
- 848254 string characters out of 5718605
- 1854115 words of memory out of 5000000
- 64216 multiletter control sequences out of 15000+600000
- 572242 words of font info for 78 fonts, out of 8000000 for 9000
+ 41600 strings out of 473197
+ 848528 string characters out of 5718605
+ 1858409 words of memory out of 5000000
+ 64224 multiletter control sequences out of 15000+600000
+ 575407 words of font info for 82 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 140i,7n,135p,10961b,2457s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/newtxtt/newtxtt.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx2074.pfb>
-Output written on main.pdf (1 page, 91939 bytes).
+ 140i,12n,135p,10961b,2457s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsl1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1200.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx2074.pfb>
+Output written on main.pdf (3 pages, 243443 bytes).
 PDF statistics:
- 60 PDF objects out of 1000 (max. 8388607)
- 44 compressed objects within 1 object stream
- 6 named destinations out of 1000 (max. 500000)
- 29 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 124 PDF objects out of 1000 (max. 8388607)
+ 89 compressed objects within 1 object stream
+ 12 named destinations out of 1000 (max. 500000)
+ 63 words of extra memory for PDF output out of 10000 (max. 10000000)
 

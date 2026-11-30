@@ -47,17 +47,98 @@
 
 
 % Start the solution to each problem with \problem{short title}. You can add a label for referencing.
-\problem{Introduction}
 This report documents the implementation of a concurrent Barnes-Hut algorithm. The report includes some basic performance measures and will compare the results to sequential algorithm. The Barnes-Hut algorithm is a method to efficiently approximate the simulated movement of n-body particles.
 
-\problem{General implementation}
-The implementation consists of three steps: body insertion into the Barnes-Hut tree, calculation of the forces upon the bodies, and the final computation of the position of the bodies. Concurrently, for both insertion and position calculation, the amount of bodies are equally partitioned over the running threads. The force calculation has load balancing issue's, since the amount of work per body might differ significantly. Therefore the implementation uses a work-stealing approach. Recursivly task are created using a divide-and-conquer splitting of the bodies array. 
+\problem{Implementation}
+\subsection{General}
+The implementation consists of three steps: body insertion into the Barnes-Hut tree, calculation of the forces upon the bodies, and the final computation of the position of the bodies. Concurrently, for both insertion and position calculation, the amount of bodies are equally partitioned over the running threads. 
+
+The force calculation has load balancing issue's, since the amount of work per body might differ significantly. Therefore the implementation uses a work-stealing approach. Recursivly tasks are created using a divide-and-conquer approach; splitting the bodies array. Only when the task contains a single body, the force is computed. The tasks are inserted into a double ended Queue. Through this method threads steal tasks, preferrably big tasks, at the top side of the queue, whereas working threads pick smaller tasks at the low side of the queue. The work stealing implementation uses a simple Sense-reversing barrier for termination detection. The implementation for this part can be found in the "BarnesThread.java" file.
+
+\subsection{Lock}
+The lock implementation uses a fine-grained synchonization approach through lock coupling. I dont know what else to say.
+
+\subsection{Atomic}
+For the atomic method we need to mostly be carefull when writing into the tree. We modify a node when its external, i.e. when the subtree of that node is null. In a simular vein From the prespective of reading the tree only grows and nodes are never removed. Therefore when walking into a node, and constructing from this node, it is impossilbe to lose access to this node from root.
+
+Some carefull consideration is required in relation to the concurrency in this implementation. Two proofs follow, in these proofs I reference the lines in file "BHTree.java".
+
+First we prove that the $root$ is only written once though contradiction,  Lets say that the implementation results in a double write to $root$. This can only occur at line 50 "compareAndSet" when it is successful twice. For this to happen it must read null on the $root.body$ twice, however compareAndSet runs atomically therefore it is impossible for it to read a null on the $root.body$ twice, because whatever set of instructions that came first already wrote a body to $root.body$. Concluding that writing to the root is thread safe.
+
+Then proof that the subtree is only written once, equally through contradiction in a very similar vein to the previous proof. Let's say that it is not concurrency safe. Then the "compareAndSet" at line 72 must read null twice, which we have already shown to be impossible. Then there might be a race condition on line 73. Let's assume there is a race condition, meaning $old\_body$ contains the aggregate of two or more bodies. This aggregation can only happen in two ways:
+\begin{itemize}
+  \item At line 59, when the node has been read as an internal node. The node can only be read as an internal node if the subtree is non-null. The subtree can only be non-null after the "compareAndSet" at line 72, but because the initial body has been read, at line 71, before this "compareAndSet", and thus when the subtree was null, it is impossible for this race condition to occur.
+  \item At line 75, however, for this to happen the "compareAndSet" at line 71 must write to $root.subtree$ twice, which we have already shown impossible.
+\end{itemize}
+This concludes that the implementation is concurrency safe.
+
+
+\problem{Performance}
+The \cref{fig:benchmark} depicts the performances of the different implementations. What is noticable is that the graphs are relatively equal from 0 threads until roughly 10 threads. There is a significant perfomance improvement that comes from using a concurrent Barnes-Hut algorithm. 
+
+From 16 threads and on the graphs diverge quite significantly. The atomic implementation seems to perform much better at higher thread counts compared to the lock implementation. A likely cause for this is that the atomic implementation has much less blocking traffic at the root node compared to the coupled lock implementation. 
+
+The graph shows the overhead that comes from the thread management. At higher thread counts the amount of work per thread decreases, therefore the overhead becomes relativily more significant. More threads result in more lock conflicts and higher memory conflicts in case of atomics. 
+
+The \cref{fig:speedup} shows the linear speedup compared to the actual speedups. The loss in performance for higher thread counts is especially visible here (i.e. they are arguably kinda trash.).
+
+\begin{figure}[ht]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/benchmark.png}
+    \caption{Runtime of the Barnes--Hut algorithm using atomics or locks. The dashed line shows the sequential runtime.}
+    \label{fig:benchmark}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/speedup.png}
+    \caption{Speedup of the Barnes--Hut algorithm using atomics or locks. The dashed line shows ideal linear speedup ($\frac{T_{serial}}{T_{parallel}}$).}
+    \label{fig:speedup}
+  \end{minipage}
+\end{figure}
+\FloatBarrier
+
+In the table below the error rate's are reported.
+
+
+\begin{table}[ht]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{tabular}{lcc}
+      \hline
+      Algo. & \# Threads & Error rate [$\times 10^{-15}\%$] \\
+      \hline
+      atomics & 2  & 1.31 \\
+      atomics & 4  & 1.40 \\
+      atomics & 8  & 1.60 \\
+      atomics & 16 & 2.16 \\
+      atomics & 32 & 6.45 \\
+      \hline
+    \end{tabular}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{tabular}{lcc}
+      \hline
+      Algo. & \# Threads & Error rate [$\times 10^{-15}\%$] \\
+      \hline
+      locks & 2  & 1.35 \\
+      locks & 4  & 1.50 \\
+      locks & 8  & 1.59 \\
+      locks & 16 & 1.63 \\
+      locks & 32 & 2.00 \\
+      \hline
+    \end{tabular}
+  \end{minipage}
+  \caption{The error rates for each algorithm and the amount threads, notice that the values fall below $1\%$.}
+\end{table}
 
 
 
-
-
-\printbibliography{}
 
 \appendix
 
