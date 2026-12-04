@@ -2,3 +2,4 @@ iterations: 1000
 test: galaxy20k.txt
 barnes_hut;1;76733;0.0%
 atomics;1;98785;0.0%
+locks;1;87169;0.0%
