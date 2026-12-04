@@ -1,13 +1,13 @@
 # Fdb version 4
-["biber main"] 1796051085.69403 "main.bcf" "main.bbl" "main" 1796051458.24074 0
-  "main.bcf" 1796051458.14713 108095 b5242a93978bb23c6bfef9c0bc53c887 "pdflatex"
+["biber main"] 1796051085.69403 "main.bcf" "main.bbl" "main" 1796400733.17256 0
+  "main.bcf" 1796400733.08054 108095 b5242a93978bb23c6bfef9c0bc53c887 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796051456.50841 "/home/jenny/School/2026-2027/mp/MP_assignment_code_2026/docs/main.tex" "main.pdf" "main" 1796051458.24096 0
+["pdflatex"] 1796400731.483 "/home/jenny/School/2026-2027/mp/MP_assignment_code_2026/docs/main.tex" "main.pdf" "main" 1796400733.17278 0
   "/etc/texmf/web2c/texmf.cnf" 1789981313.95555 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/jenny/School/2026-2027/mp/MP_assignment_code_2026/docs/main.tex" 1796051454.61104 7691 1b8497e33f4f76237132c1c22cab0e22 ""
+  "/home/jenny/School/2026-2027/mp/MP_assignment_code_2026/docs/main.tex" 1796400731.3045 7629 2e199dc5f90482f5e20bba6c97edf861 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecrm0600.tfm" 1136768653 3584 291a5713401683441e0a8c8f4417b17b ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecrm0800.tfm" 1136768653 3584 49064b465390a8e316a3c8417a050403 ""
@@ -264,10 +264,10 @@
   "images/benchmark.png" 1796050756.4058 50302 e3f272e046ebc5a1ecd1c30f4065b86e ""
   "images/speedup.png" 1796050915.11771 43646 c44c1db3cd3fd654316b8cbc8cfa6f9f ""
   "macros.tex" 1796033187.82372 3863 f7de2032df14a90f5626fe16942fad9b ""
-  "main.aux" 1796051458.14313 2983 e5745e401b7cde71e899c3a931082e92 "pdflatex"
+  "main.aux" 1796400733.07654 2983 83a8bce35f81d725fbc2be5c0b8be47a "pdflatex"
   "main.bbl" 1796051086.27794 466 76d65a242ec496c9b4361af646ff12cb "biber main"
-  "main.run.xml" 1796051458.14713 2344 c4352cf8f792363401b9c1a80a63f707 "pdflatex"
-  "main.tex" 1796051454.61104 7691 1b8497e33f4f76237132c1c22cab0e22 ""
+  "main.run.xml" 1796400733.08054 2344 c4352cf8f792363401b9c1a80a63f707 "pdflatex"
+  "main.tex" 1796400731.3045 7629 2e199dc5f90482f5e20bba6c97edf861 ""
   "mscs-project.cls" 1796051446.13083 1596 706d5af4be6da47e1d73f80f95c3c950 ""
   "thmstyle.sty" 1796033187.81972 460 f9d275fb71a56a5dbcd49eb95a085c4f ""
   (generated)

@@ -47,7 +47,7 @@
 
 
 % Start the solution to each problem with \problem{short title}. You can add a label for referencing.
-This report documents the implementation of a concurrent Barnes-Hut algorithm. The report includes some basic performance measures and will compare the results to sequential algorithm. The Barnes-Hut algorithm is a method to efficiently approximate the simulated movement of n-body particles.
+This report documents the implementation of a concurrent Barnes-Hut algorithm. The report includes some basic performance measures and will compare the results to a sequential algorithm. The Barnes-Hut algorithm is a method to efficiently approximate the simulated movement of n-body particles.
 
 \problem{Implementation}
 \subsection{General}
@@ -59,8 +59,7 @@ The force calculation has load balancing issue's, since the amount of work per b
 The lock implementation uses a fine-grained synchonization approach through lock coupling. I dont know what else to say.
 
 \subsection{Atomic}
-For the atomic method we need to mostly be carefull when writing into the tree. We modify a node when its external, i.e. when the subtree of that node is null. In a simular vein From the prespective of reading the tree only grows and nodes are never removed. Therefore when walking into a node, and constructing from this node, it is impossilbe to lose access to this node from root.
-
+The atomic implementation usesa CAS operation to update shared variables. Each write into to tree during insertion is proteced using this operations. For reads there are no concurrency issues to consider, since the tree is not mutated during the force and position calculations.
 Some carefull consideration is required in relation to the concurrency in this implementation. Two proofs follow, in these proofs I reference the lines in file "BHTree.java".
 
 First we prove that the $root$ is only written once though contradiction,  Lets say that the implementation results in a double write to $root$. This can only occur at line 50 "compareAndSet" when it is successful twice. For this to happen it must read null on the $root.body$ twice, however compareAndSet runs atomically therefore it is impossible for it to read a null on the $root.body$ twice, because whatever set of instructions that came first already wrote a body to $root.body$. Concluding that writing to the root is thread safe.
@@ -74,7 +73,7 @@ This concludes that the implementation is concurrency safe.
 
 
 \problem{Performance}
-The \cref{fig:benchmark} depicts the performances of the different implementations. What is noticable is that the graphs are relatively equal from 0 threads until roughly 10 threads. There is a significant perfomance improvement that comes from using a concurrent Barnes-Hut algorithm. 
+The \cref{fig:benchmark} depicts the performances of the different implementations. What is noticable is that the graphs of the differen algorithm implementations are relatively equal from 0 threads until roughly 10 threads. There is a significant perfomance improvement that comes from using a concurrent Barnes-Hut algorithm. 
 
 From 16 threads and on the graphs diverge quite significantly. The atomic implementation seems to perform much better at higher thread counts compared to the lock implementation. A likely cause for this is that the atomic implementation has much less blocking traffic at the root node compared to the coupled lock implementation. 
 
